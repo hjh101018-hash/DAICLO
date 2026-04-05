@@ -1,0 +1,441 @@
+import { useState } from "react";
+
+const INITIAL_ITEMS = [
+  { id: 1, name: "유러피안 샐러드 1kg", price: 0, totalQty: 7, arrivedQty: 7, status: "도착완료", deadline: "2026-04-05", image: "🥗" },
+  { id: 2, name: "최현석의 한돈한우 함박스테이크 3종", price: 0, totalQty: 11, arrivedQty: 11, status: "도착완료", deadline: "2026-04-05", image: "🥩" },
+  { id: 3, name: "난각1번 바나듐 황금알", price: 0, totalQty: 11, arrivedQty: 11, status: "도착완료", deadline: "2026-04-05", image: "🥚" },
+  { id: 4, name: "추억의1999 왕돈까스 2종", price: 0, totalQty: 3, arrivedQty: 3, status: "도착완료", deadline: "2026-04-05", image: "🍱" },
+  { id: 5, name: "청정우 구이용 살치살/갈비살", price: 0, totalQty: 5, arrivedQty: 5, status: "도착완료", deadline: "2026-04-05", image: "🥓" },
+  { id: 6, name: "헛개수 원액", price: 0, totalQty: 1, arrivedQty: 1, status: "도착완료", deadline: "2026-04-05", image: "🌿" },
+  { id: 7, name: "홍시궁 식혜", price: 0, totalQty: 1, arrivedQty: 1, status: "도착완료", deadline: "2026-04-05", image: "🍶" },
+  { id: 8, name: "온브릭스 껍질째 먹는 세척 사과", price: 0, totalQty: 6, arrivedQty: 6, status: "도착완료", deadline: "2026-04-05", image: "🍎" },
+  { id: 9, name: "맑은샘 봉지콩나물/손두부/청국장찌개", price: 0, totalQty: 5, arrivedQty: 5, status: "도착완료", deadline: "2026-04-05", image: "🥬" },
+  { id: 10, name: "별미집 맛있오 오징어볶음", price: 0, totalQty: 1, arrivedQty: 1, status: "도착완료", deadline: "2026-04-05", image: "🦑" },
+  { id: 11, name: "요리코 꾸덕 수제 그릭요거트 (플레인)", price: 4900, totalQty: 15, arrivedQty: 15, status: "도착완료", deadline: "2026-04-05", image: "🫙" },
+  { id: 12, name: "육개장", price: 0, totalQty: 10, arrivedQty: 0, status: "배송중", deadline: "2026-04-09", image: "🍲" },
+  { id: 13, name: "페루산 우니", price: 0, totalQty: 0, arrivedQty: 0, status: "모집중", deadline: "2026-04-08", image: "🦔" },
+  { id: 14, name: "대파", price: 0, totalQty: 1, arrivedQty: 0, status: "모집중", deadline: "2026-04-10", image: "🌱" },
+];
+
+const INITIAL_MEMBERS = [
+  { id: 1, name: "동성3963", itemId: 1, qty: 1, paid: true, picked: false },
+  { id: 2, name: "평온한 앙몬드", itemId: 1, qty: 1, paid: true, picked: false },
+  { id: 3, name: "그린타운0130", itemId: 1, qty: 1, paid: true, picked: true },
+  { id: 4, name: "미리내 2041", itemId: 1, qty: 1, paid: true, picked: false },
+  { id: 5, name: "그린타운 4000", itemId: 1, qty: 1, paid: true, picked: false },
+  { id: 6, name: "동성4733", itemId: 1, qty: 1, paid: true, picked: false },
+  { id: 7, name: "고등어 0615", itemId: 1, qty: 1, paid: true, picked: false },
+  { id: 8, name: "그린타운7524", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 9, name: "황시목5636", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 10, name: "동성3963", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 11, name: "동성 8890", itemId: 2, qty: 1, paid: true, picked: true },
+  { id: 12, name: "동성9937", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 13, name: "미리내동성4876", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 14, name: "동성4733", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 15, name: "그린타운 2673", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 16, name: "야옹1529", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 17, name: "그린타운 0855", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 18, name: "고등어 0615", itemId: 2, qty: 1, paid: true, picked: false },
+  { id: 19, name: "동성8819", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 20, name: "미리내1193", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 21, name: "미리내7502", itemId: 3, qty: 1, paid: true, picked: true },
+  { id: 22, name: "삼성7169", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 23, name: "미리내5188", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 24, name: "동성7023", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 25, name: "그린타운0130", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 26, name: "미리내동성4876", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 27, name: "그린타운5495", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 28, name: "야옹1529", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 29, name: "평온한 앙몬드", itemId: 3, qty: 1, paid: true, picked: false },
+  { id: 30, name: "미리내 9348", itemId: 4, qty: 1, paid: true, picked: false },
+  { id: 31, name: "황시목5636", itemId: 4, qty: 1, paid: true, picked: false },
+  { id: 32, name: "미리내 7576", itemId: 4, qty: 1, paid: true, picked: false },
+  { id: 33, name: "동성8819", itemId: 5, qty: 1, paid: true, picked: false },
+  { id: 34, name: "기타 1937", itemId: 5, qty: 1, paid: true, picked: false },
+  { id: 35, name: "동성2890", itemId: 5, qty: 1, paid: true, picked: false },
+  { id: 36, name: "미리내7512", itemId: 5, qty: 1, paid: true, picked: false },
+  { id: 37, name: "그린타운 2673", itemId: 5, qty: 1, paid: true, picked: false },
+  { id: 38, name: "미리내 9348", itemId: 6, qty: 1, paid: true, picked: false },
+  { id: 39, name: "동성8819", itemId: 7, qty: 1, paid: true, picked: false },
+  { id: 40, name: "미리내 3404", itemId: 8, qty: 1, paid: true, picked: false },
+  { id: 41, name: "우성8591", itemId: 8, qty: 1, paid: true, picked: false },
+  { id: 42, name: "건영9939", itemId: 8, qty: 1, paid: true, picked: false },
+  { id: 43, name: "미리내동성6496", itemId: 8, qty: 1, paid: true, picked: false },
+  { id: 44, name: "무지개4808", itemId: 8, qty: 1, paid: true, picked: false },
+  { id: 45, name: "그린타운6158", itemId: 8, qty: 1, paid: true, picked: false },
+  { id: 46, name: "그린타운7524", itemId: 9, qty: 1, paid: true, picked: false },
+  { id: 47, name: "미리내 5857", itemId: 9, qty: 1, paid: true, picked: false },
+  { id: 48, name: "우성3055", itemId: 9, qty: 1, paid: true, picked: false },
+  { id: 49, name: "동성4733", itemId: 9, qty: 1, paid: true, picked: false },
+  { id: 50, name: "야옹1529", itemId: 9, qty: 1, paid: true, picked: false },
+  { id: 51, name: "동성4733", itemId: 10, qty: 1, paid: true, picked: false },
+  { id: 52, name: "미리내 3346", itemId: 11, qty: 5, paid: false, picked: false },
+  { id: 53, name: "미리내 1515", itemId: 11, qty: 1, paid: false, picked: false },
+  { id: 54, name: "미리내 3346", itemId: 12, qty: 2, paid: false, picked: false },
+  { id: 55, name: "미리내2576", itemId: 12, qty: 2, paid: false, picked: false },
+  { id: 56, name: "미리내3412", itemId: 12, qty: 4, paid: false, picked: false },
+  { id: 57, name: "동성6499", itemId: 14, qty: 1, paid: false, picked: false },
+];
+
+const statusColor = {
+  "도착완료": { bg: "#e6f9f0", color: "#0a6640", border: "#5fcf99" },
+  "부분입고": { bg: "#fff8e1", color: "#7a5500", border: "#f5c542" },
+  "배송중":   { bg: "#e6f1fb", color: "#185fa5", border: "#85b7eb" },
+  "모집중":   { bg: "#f1eefd", color: "#3c3489", border: "#afa9ec" },
+};
+
+const SORT_OPTIONS = [
+  { value: "name", label: "이름순" },
+  { value: "qty", label: "수량순" },
+  { value: "paid", label: "입금순" },
+  { value: "picked", label: "수령순" },
+];
+
+export default function App() {
+  const [tab, setTab] = useState("home");
+  const [items, setItems] = useState(INITIAL_ITEMS);
+  const [members, setMembers] = useState(INITIAL_MEMBERS);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [notify, setNotify] = useState(null);
+  const [chatInput, setChatInput] = useState("");
+  const [parsing, setParsing] = useState(false);
+  const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("name");
+  const [orderSearch, setOrderSearch] = useState("");
+
+  const arrivedItems = items.filter(i => i.status === "도착완료" || i.status === "부분입고");
+  const notPickedMembers = members.filter(m => {
+    const item = items.find(i => i.id === m.itemId);
+    return !m.picked && (item?.status === "도착완료" || item?.status === "부분입고");
+  });
+
+  function showNotify(msg) {
+    setNotify(msg);
+    setTimeout(() => setNotify(null), 2800);
+  }
+
+  function togglePicked(memberId) {
+    setMembers(prev => prev.map(m => m.id === memberId ? { ...m, picked: true } : m));
+    const member = members.find(m => m.id === memberId);
+    showNotify(`${member?.name}님 수령 완료 처리되었습니다 ✓`);
+  }
+
+  function togglePaid(memberId) {
+    setMembers(prev => prev.map(m => m.id === memberId ? { ...m, paid: !m.paid } : m));
+  }
+
+  async function parseChatInput() {
+    if (!chatInput.trim()) return;
+    setParsing(true);
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 2000,
+          messages: [{
+            role: "user",
+            content: `다음 카카오톡 공구방 대화에서 공구 정보와 주문자 목록을 추출해줘.
+JSON만 반환해 (마크다운 없이, 배열로):
+[{"name":"상품명","price":가격숫자(없으면0),"totalQty":총수량숫자(없으면10),"deadline":"YYYY-MM-DD","image":"관련이모지","members":[{"name":"닉네임","qty":수량숫자}]}]
+
+여러 상품이 있으면 배열에 여러 개 넣어줘. 대화:
+${chatInput}`
+          }]
+        })
+      });
+      const data = await res.json();
+      const text = data.content?.map(c => c.text || "").join("") || "";
+      const clean = text.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(clean);
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+      let maxItemId = Math.max(...items.map(i => i.id));
+      let maxMemberId = Math.max(...members.map(m => m.id));
+      const newItems = [];
+      const newMembers = [];
+      arr.forEach(p => {
+        maxItemId++;
+        newItems.push({
+          id: maxItemId,
+          name: p.name || "신규 상품",
+          price: p.price || 0,
+          totalQty: p.totalQty || 10,
+          arrivedQty: 0,
+          status: "모집중",
+          deadline: p.deadline || "2026-04-30",
+          image: p.image || "📦",
+        });
+        (p.members || []).forEach(m => {
+          maxMemberId++;
+          newMembers.push({ id: maxMemberId, name: m.name, itemId: maxItemId, qty: m.qty || 1, paid: false, picked: false });
+        });
+      });
+      setItems(prev => [...prev, ...newItems]);
+      setMembers(prev => [...prev, ...newMembers]);
+      setChatInput("");
+      showNotify(`${newItems.length}개 상품, ${newMembers.length}명 주문자가 추가되었습니다!`);
+      setTab("home");
+    } catch (e) {
+      showNotify("파싱 오류가 발생했어요. 다시 시도해주세요.");
+    }
+    setParsing(false);
+  }
+
+  // 주문자 전체 목록 (상품명 포함)
+  const allOrderMembers = members.map(m => {
+    const item = items.find(i => i.id === m.itemId);
+    return { ...m, itemName: item?.name || "", itemImage: item?.image || "📦", itemStatus: item?.status || "" };
+  });
+
+  const filteredOrderMembers = allOrderMembers
+    .filter(m => m.name.includes(orderSearch) || m.itemName.includes(orderSearch))
+    .sort((a, b) => {
+      if (sortBy === "name") return a.name.localeCompare(b.name, "ko");
+      if (sortBy === "qty") return b.qty - a.qty;
+      if (sortBy === "paid") return (b.paid ? 1 : 0) - (a.paid ? 1 : 0);
+      if (sortBy === "picked") return (b.picked ? 1 : 0) - (a.picked ? 1 : 0);
+      return 0;
+    });
+
+  const filteredItems = items.filter(i => i.name.includes(search));
+  const itemMembers = selectedItem ? members.filter(m => m.itemId === selectedItem.id) : [];
+
+  const s = {
+    wrap: { fontFamily: "var(--font-sans)", maxWidth: 480, margin: "0 auto", paddingBottom: 72 },
+    header: { padding: "16px 16px 10px", borderBottom: "0.5px solid var(--color-border-tertiary)" },
+    nav: { position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 480, background: "var(--color-background-primary)", borderTop: "0.5px solid var(--color-border-tertiary)", display: "flex", zIndex: 10 },
+    navBtn: (a) => ({ flex: 1, padding: "10px 0 8px", background: "none", border: "none", cursor: "pointer", fontSize: 11, color: a ? "var(--color-text-info)" : "var(--color-text-secondary)", display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }),
+    card: { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, padding: "11px 13px", marginBottom: 8 },
+    badge: (st) => ({ display: "inline-block", fontSize: 11, fontWeight: 500, padding: "2px 8px", borderRadius: 6, background: statusColor[st]?.bg, color: statusColor[st]?.color, border: `0.5px solid ${statusColor[st]?.border}` }),
+    section: { padding: "12px 14px 0" },
+    sTitle: { fontSize: 12, fontWeight: 500, color: "var(--color-text-secondary)", marginBottom: 8, letterSpacing: "0.05em" },
+    notifyBar: { position: "fixed", top: 16, left: "50%", transform: "translateX(-50%)", background: "#1d9e75", color: "#fff", padding: "10px 20px", borderRadius: 8, fontSize: 14, fontWeight: 500, zIndex: 999, whiteSpace: "nowrap" },
+    btn: { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-secondary)", borderRadius: 8, padding: "6px 12px", fontSize: 12, cursor: "pointer", color: "var(--color-text-primary)" },
+    btnPrimary: { background: "#185fa5", border: "none", borderRadius: 8, padding: "10px 20px", fontSize: 14, cursor: "pointer", color: "#fff", fontWeight: 500, width: "100%" },
+    input: { width: "100%", border: "0.5px solid var(--color-border-secondary)", borderRadius: 8, padding: "8px 12px", fontSize: 14, fontFamily: "var(--font-sans)", color: "var(--color-text-primary)", background: "var(--color-background-primary)", boxSizing: "border-box" },
+  };
+
+  // Detail view
+  if (selectedItem) {
+    const item = items.find(i => i.id === selectedItem.id);
+    const mems = itemMembers.slice().sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    const totalQty = mems.reduce((a, m) => a + m.qty, 0);
+    const paidCount = mems.filter(m => m.paid).length;
+    const pickedCount = mems.filter(m => m.picked).length;
+    return (
+      <div style={s.wrap}>
+        {notify && <div style={s.notifyBar}>{notify}</div>}
+        <div style={{ ...s.header, display: "flex", alignItems: "center", gap: 10 }}>
+          <button onClick={() => setSelectedItem(null)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "var(--color-text-secondary)", padding: 0 }}>←</button>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)" }}>{item.image} {item.name}</div>
+            <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{item.price > 0 ? item.price.toLocaleString() + "원 · " : ""}마감 {item.deadline}</div>
+          </div>
+          <span style={s.badge(item.status)}>{item.status}</span>
+        </div>
+        <div style={{ padding: "12px 14px 0", display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8 }}>
+          {[["참여자", mems.length + "명"], ["총수량", totalQty + "개"], ["입금", paidCount + "명"], ["수령", pickedCount + "/" + mems.length]].map(([l, v]) => (
+            <div key={l} style={{ background: "var(--color-background-secondary)", borderRadius: 8, padding: "8px 10px" }}>
+              <div style={{ fontSize: 10, color: "var(--color-text-secondary)" }}>{l}</div>
+              <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)" }}>{v}</div>
+            </div>
+          ))}
+        </div>
+        <div style={s.section}>
+          <div style={s.sTitle}>참여자 목록 (이름순)</div>
+          {mems.length === 0 && <div style={{ color: "var(--color-text-secondary)", fontSize: 13, padding: "12px 0" }}>참여자가 없습니다</div>}
+          {mems.map(m => (
+            <div key={m.id} style={{ ...s.card, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#e6f1fb", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 500, color: "#185fa5", flexShrink: 0 }}>{m.name[0]}</div>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{m.name}</div>
+                  <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{m.qty}개</div>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 5 }}>
+                <span onClick={() => togglePaid(m.id)} style={{ cursor: "pointer", fontSize: 11, padding: "3px 8px", borderRadius: 6, background: m.paid ? "#e6f9f0" : "#faeeda", color: m.paid ? "#0a6640" : "#7a5500", border: `0.5px solid ${m.paid ? "#5fcf99" : "#f5c542"}` }}>{m.paid ? "입금" : "미입금"}</span>
+                {(item.status === "도착완료" || item.status === "부분입고") && (
+                  <span onClick={() => !m.picked && togglePicked(m.id)} style={{ cursor: m.picked ? "default" : "pointer", fontSize: 11, padding: "3px 8px", borderRadius: 6, background: m.picked ? "#f1eefd" : "#fcebeb", color: m.picked ? "#3c3489" : "#a32d2d", border: `0.5px solid ${m.picked ? "#afa9ec" : "#f09595"}` }}>{m.picked ? "수령완료" : "대기"}</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={s.wrap}>
+      {notify && <div style={s.notifyBar}>{notify}</div>}
+
+      {tab === "home" && (
+        <>
+          <div style={s.header}>
+            <div style={{ fontSize: 17, fontWeight: 500, color: "var(--color-text-primary)" }}>🛒 다이클로 중동미리내점</div>
+            <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>공구 {items.length}건 · 수령대기 {notPickedMembers.length}명</div>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="상품 검색..." style={{ ...s.input, marginTop: 10 }} />
+          </div>
+          <div style={s.section}>
+            {["도착완료", "부분입고", "배송중", "모집중"].map(st => {
+              const group = filteredItems.filter(i => i.status === st);
+              if (!group.length) return null;
+              return (
+                <div key={st} style={{ marginBottom: 16 }}>
+                  <div style={{ ...s.sTitle, display: "flex", alignItems: "center", gap: 6 }}>
+                    <span style={s.badge(st)}>{st}</span>
+                    <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{group.length}건</span>
+                  </div>
+                  {group.map(item => {
+                    const mems = members.filter(m => m.itemId === item.id);
+                    const waiting = mems.filter(m => !m.picked && (item.status === "도착완료" || item.status === "부분입고")).length;
+                    return (
+                      <div key={item.id} style={{ ...s.card, cursor: "pointer" }} onClick={() => setSelectedItem(item)}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <span style={{ fontSize: 22 }}>{item.image}</span>
+                            <div>
+                              <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{item.name}</div>
+                              <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>
+                                {item.price > 0 ? item.price.toLocaleString() + "원 · " : ""}{mems.length}명 참여
+                                {waiting > 0 && <span style={{ marginLeft: 6, color: "#a32d2d", fontWeight: 500 }}>수령대기 {waiting}명</span>}
+                              </div>
+                            </div>
+                          </div>
+                          <span style={{ fontSize: 14, color: "var(--color-text-tertiary)" }}>›</span>
+                        </div>
+                        {(item.status !== "모집중") && (
+                          <div style={{ marginTop: 8 }}>
+                            <div style={{ background: "var(--color-background-tertiary)", borderRadius: 4, height: 5, overflow: "hidden" }}>
+                              <div style={{ width: `${Math.round((item.arrivedQty / Math.max(item.totalQty, 1)) * 100)}%`, height: "100%", background: item.arrivedQty === item.totalQty ? "#1d9e75" : "#378add", borderRadius: 4 }} />
+                            </div>
+                            <div style={{ fontSize: 11, color: "var(--color-text-secondary)", marginTop: 3 }}>도착 {item.arrivedQty}/{item.totalQty}개</div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {tab === "orders" && (
+        <>
+          <div style={s.header}>
+            <div style={{ fontSize: 17, fontWeight: 500, color: "var(--color-text-primary)" }}>주문자 목록</div>
+            <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>전체 {filteredOrderMembers.length}명</div>
+            <input value={orderSearch} onChange={e => setOrderSearch(e.target.value)} placeholder="이름 또는 상품 검색..." style={{ ...s.input, marginTop: 10 }} />
+            <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+              {SORT_OPTIONS.map(opt => (
+                <button key={opt.value} onClick={() => setSortBy(opt.value)} style={{ fontSize: 12, padding: "4px 12px", borderRadius: 20, border: `0.5px solid ${sortBy === opt.value ? "#185fa5" : "var(--color-border-secondary)"}`, background: sortBy === opt.value ? "#e6f1fb" : "var(--color-background-primary)", color: sortBy === opt.value ? "#185fa5" : "var(--color-text-secondary)", cursor: "pointer" }}>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div style={s.section}>
+            {filteredOrderMembers.length === 0 && <div style={{ color: "var(--color-text-secondary)", fontSize: 13, padding: "20px 0", textAlign: "center" }}>검색 결과가 없습니다</div>}
+            {filteredOrderMembers.map(m => (
+              <div key={`${m.id}-${m.itemId}`} style={{ ...s.card, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#e6f1fb", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 500, color: "#185fa5", flexShrink: 0 }}>{m.name[0]}</div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{m.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>
+                      {m.itemImage} {m.itemName} · {m.qty}개
+                    </div>
+                    <span style={s.badge(m.itemStatus)}>{m.itemStatus}</span>
+                  </div>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-end" }}>
+                  <span onClick={() => togglePaid(m.id)} style={{ cursor: "pointer", fontSize: 11, padding: "3px 8px", borderRadius: 6, background: m.paid ? "#e6f9f0" : "#faeeda", color: m.paid ? "#0a6640" : "#7a5500", border: `0.5px solid ${m.paid ? "#5fcf99" : "#f5c542"}` }}>{m.paid ? "입금" : "미입금"}</span>
+                  {(m.itemStatus === "도착완료" || m.itemStatus === "부분입고") && (
+                    <span onClick={() => !m.picked && togglePicked(m.id)} style={{ cursor: m.picked ? "default" : "pointer", fontSize: 11, padding: "3px 8px", borderRadius: 6, background: m.picked ? "#f1eefd" : "#fcebeb", color: m.picked ? "#3c3489" : "#a32d2d", border: `0.5px solid ${m.picked ? "#afa9ec" : "#f09595"}` }}>{m.picked ? "수령완료" : "대기"}</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {tab === "arrive" && (
+        <>
+          <div style={s.header}>
+            <div style={{ fontSize: 17, fontWeight: 500, color: "var(--color-text-primary)" }}>물품 도착 현황</div>
+            <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>수령 대기 {notPickedMembers.length}명</div>
+          </div>
+          <div style={s.section}>
+            {arrivedItems.map(item => {
+              const waiting = members.filter(m => m.itemId === item.id && !m.picked);
+              const done = members.filter(m => m.itemId === item.id && m.picked);
+              return (
+                <div key={item.id} style={{ marginBottom: 20 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                    <span style={{ fontSize: 18 }}>{item.image}</span>
+                    <span style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{item.name}</span>
+                    <span style={s.badge(item.status)}>{item.status}</span>
+                  </div>
+                  {waiting.map(m => (
+                    <div key={m.id} style={{ ...s.card, display: "flex", alignItems: "flex-start", justifyContent: "space-between", borderLeft: "2px solid #e24b4a", borderRadius: "0 12px 12px 0" }}>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{m.name}</div>
+                        <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 5 }}>{m.qty}개</div>
+                        <div style={{ fontSize: 12, padding: "5px 9px", background: "#fff8e1", borderRadius: 6, color: "#7a5500", display: "inline-block" }}>
+                          "{m.name}님, {item.name} 도착했습니다! 픽업존에서 수령해주세요 😊"
+                        </div>
+                      </div>
+                      <button style={{ ...s.btn, marginLeft: 8, flexShrink: 0 }} onClick={() => togglePicked(m.id)}>수령완료</button>
+                    </div>
+                  ))}
+                  {done.length > 0 && <div style={{ fontSize: 12, color: "var(--color-text-secondary)", padding: "2px 4px" }}>수령완료 {done.length}명</div>}
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {tab === "add" && (
+        <>
+          <div style={s.header}>
+            <div style={{ fontSize: 17, fontWeight: 500, color: "var(--color-text-primary)" }}>대화 붙여넣기</div>
+            <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>카카오톡 공구 대화를 붙여넣으면 AI가 상품과 주문자를 자동 추출해요</div>
+          </div>
+          <div style={{ padding: 14 }}>
+            <textarea value={chatInput} onChange={e => setChatInput(e.target.value)}
+              placeholder={"예시:\n매니저J: 🥟 왕만두 공구합니다!\n가격: 12,000원 / 수량: 30개\n마감: 4월 20일\n\n김민지: 2개 신청요\n이수정: 3개 부탁해요"}
+              style={{ ...s.input, minHeight: 200, resize: "vertical" }} />
+            <div style={{ marginTop: 10 }}>
+              <button style={{ ...s.btnPrimary, opacity: parsing ? 0.7 : 1 }} onClick={parseChatInput} disabled={parsing}>
+                {parsing ? "AI 분석 중..." : "AI로 공구 정보 + 주문자 추출하기"}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      <nav style={s.nav}>
+        {[
+          { id: "home", label: "공구 목록", icon: "📋" },
+          { id: "orders", label: "주문자", icon: "👥", badge: members.filter(m => !m.paid).length },
+          { id: "arrive", label: "도착 현황", icon: "🚚", badge: notPickedMembers.length },
+          { id: "add", label: "대화 입력", icon: "➕" },
+        ].map(n => (
+          <button key={n.id} style={s.navBtn(tab === n.id)} onClick={() => setTab(n.id)}>
+            <span style={{ fontSize: 18 }}>{n.icon}</span>
+            <span style={{ position: "relative" }}>
+              {n.label}
+              {n.badge > 0 && <span style={{ position: "absolute", top: -7, right: -12, background: "#e24b4a", color: "#fff", fontSize: 9, borderRadius: "50%", width: 15, height: 15, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 500 }}>{n.badge}</span>}
+            </span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
